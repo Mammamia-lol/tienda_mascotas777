@@ -1,11 +1,24 @@
 from django.contrib import admin
-from django.urls import path, include
-from rest_framework.authtoken import views as authtoken_views 
+from django.urls import include, path
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('mascotasapp.urls')), 
-    
-   
-    path('api/token/', authtoken_views.obtain_auth_token, name='api_token_auth'),
+
+    # --- JWT ---
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
+    # --- SWAGGER / OPENAPI ---
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+
+    # --- APP ---
+    path('', include('mascotasapp.urls')),
 ]

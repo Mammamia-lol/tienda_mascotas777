@@ -42,10 +42,19 @@
             <p class="text-muted">Ingresa tus credenciales para acceder</p>
         </div>
 
-        <form id="loginForm">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger py-2" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'inicio' %}">
+            {% csrf_token %}
             <div class="mb-3">
                 <label class="form-label fw-bold" style="color: #2b2d42;">Usuario</label>
-                <input type="text" class="form-control" name="username" placeholder="Ej: mauro" required>
+                <input type="text" class="form-control" name="username" placeholder="Ej: pato" required>
             </div>
             
             <div class="mb-4">
@@ -58,34 +67,6 @@
             </button>
         </form>
     </div>
-
-    <script>
-    document.getElementById("loginForm").addEventListener("submit", function(event) {
-        event.preventDefault(); 
-        
-        const formData = new FormData(this);
-        
-        fetch("/api/token/", {
-            method: "POST",
-            body: formData
-        })
-        .then(response => {
-            if (!response.ok) throw new Error("Credenciales incorrectas");
-            return response.json();
-        })
-        .then(data => {
-            if (data.token) {
-                localStorage.setItem("token", data.token); 
-                alert("¡Sesión iniciada con éxito!");
-                window.location.href = "{% url 'listar_mascotas' %}"; 
-            }
-        })
-        .catch(error => {
-            alert("Error: Usuario o contraseña incorrectos.");
-            console.error(error);
-        });
-    });
-    </script>
 
 </body>
 </html>
